@@ -1,0 +1,44 @@
+from google import genai
+from PIL import Image
+from io import BytesIO
+import base64
+import os
+
+# Set your API key
+os.environ["GOOGLE_API_KEY"] = "YOUR_API_KEY_HERE"
+client = genai.Client()
+
+prompt = "A realistic lion sitting on a rock at sunset"
+
+try:
+    # Use imagen-3.0-generate-001 model for image generation
+    response = client.models.generate_images(
+        model="imagen-3.0-generate-001",
+        prompt=prompt,
+        number_of_images=1,
+        safety_filter_level="block_only_high",
+        person_generation="allow_adult"
+    )
+    
+    # Check if images were generated
+    if response.generated_images:
+        # Access the first generated image
+        generated_image = response.generated_images[0]
+        
+        # The image data is in the 'image' attribute
+        image_bytes = generated_image.image._image_bytes
+        
+        # Open and save the image
+        image = Image.open(BytesIO(image_bytes))
+        image.save("lion.png")
+        print("✅ Image saved as lion.png")
+    else:
+        print("❌ No images were generated")
+        
+except Exception as e:
+    print(f"❌ Error: {str(e)}")
+    print("\nTroubleshooting tips:")
+    print("1. Ensure you have the correct Google AI API key")
+    print("2. Make sure imagen-3.0-generate-001 is available in your region")
+    print("3. Check if your API quota is sufficient")
+    print("4. Install required package: pip install google-genai pillow")
